@@ -1,0 +1,670 @@
+/* =========================================================
+   DAYBOOK — Productivity Dashboard
+   Design tokens live in :root / [data-theme="dark"].
+   ========================================================= */
+
+:root {
+  /* ---- Light theme (default) ---- */
+  --ink: #141A1E;
+  --paper: #EDEFEA;
+  --surface: #FFFFFF;
+  --surface-2: #F5F6F1;
+  --border: rgba(20, 26, 30, 0.10);
+  --text-main: #171D21;
+  --text-muted: #5B6469;
+  --brass: #C98A3E;
+  --brass-dim: rgba(201, 138, 62, 0.14);
+  --teal: #3E7C8C;
+  --danger: #B65C4B;
+  --success: #5B8C5A;
+  --shadow: 0 8px 24px rgba(20, 26, 30, 0.08);
+  --glow-opacity: 0.30;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+[data-theme="dark"] {
+  --ink: #EDEFEA;
+  --paper: #12181B;
+  --surface: #1B2226;
+  --surface-2: #202A2E;
+  --border: rgba(237, 239, 234, 0.10);
+  --text-main: #EDEFEA;
+  --text-muted: #99A3A7;
+  --brass: #E0A25C;
+  --brass-dim: rgba(224, 162, 92, 0.16);
+  --teal: #6FB3C4;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --glow-opacity: 0.45;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  transition: background 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+/* ---------------- Dynamic background glow ---------------- */
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--glow-opacity);
+  transition: background 1.2s ease, opacity 0.6s ease;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+/* ---------------- Topbar ---------------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.brand-mark {
+  font-family: var(--font-display);
+  font-size: 28px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brass-dim);
+  color: var(--brass);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 26px;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.brand-tag {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.topbar-widgets {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.widget {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.weather-widget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  min-width: 170px;
+}
+
+.weather-main { display: flex; align-items: center; gap: 6px; }
+.weather-icon { font-size: 22px; }
+.weather-temp { font-family: var(--font-mono); font-weight: 700; font-size: 17px; }
+.weather-meta { display: flex; flex-direction: column; line-height: 1.25; }
+.weather-place { font-size: 12.5px; font-weight: 600; }
+.weather-detail { font-size: 11px; color: var(--text-muted); }
+
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.theme-toggle-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brass);
+  display: block;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+[data-theme="dark"] .theme-toggle-dot {
+  background: var(--ink);
+  box-shadow: -6px 0 0 0 var(--brass) inset;
+  transform: rotate(20deg);
+}
+
+/* ---------------- Day track (signature element) ---------------- */
+.day-track-wrap {
+  margin: 28px 0 8px;
+}
+
+.day-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #2b2f63 0%,     /* midnight */
+    #3e5c8c 12%,    /* pre-dawn */
+    #e8a866 25%,    /* sunrise */
+    #bfe0f0 40%,    /* morning */
+    #9fd4e8 50%,    /* noon */
+    #bfe0f0 60%,    /* afternoon */
+    #e8a866 75%,    /* sunset */
+    #6a4f8c 88%,    /* dusk */
+    #2b2f63 100%    /* midnight */
+  );
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.day-track-marker {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  background: var(--surface);
+  border: 2px solid var(--brass);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: left 0.6s ease;
+  box-shadow: var(--shadow);
+}
+
+.day-track-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-family: var(--font-mono);
+}
+
+.datetime-readout {
+  margin-top: 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.datetime-time {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.datetime-date {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ---------------- Card grid ---------------- */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--brass);
+}
+
+.feature-card:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.card-icon { font-size: 26px; }
+
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.card-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.dash-footer {
+  margin-top: 36px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------------- Feature (full) view ---------------- */
+.feature-view {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+  animation: rise 0.25s ease;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.feature-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.feature-heading {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 0;
+}
+
+.feature-panel { display: none; }
+.feature-panel.active { display: block; }
+
+.panel-intro {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  margin-top: -8px;
+}
+
+/* ---------------- Shared form / list bits ---------------- */
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.input-row input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-main);
+  font-size: 14px;
+}
+
+.input-row input:focus, .pomodoro-settings input:focus {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
+.input-row button, .pomodoro-controls button, #newQuoteBtn {
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--brass);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.input-row button:hover, .pomodoro-controls button:hover, #newQuoteBtn:hover { filter: brightness(1.06); }
+
+.filter-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: var(--brass-dim);
+  color: var(--brass);
+  border-color: var(--brass);
+  font-weight: 600;
+}
+
+.empty-state {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  text-align: center;
+  padding: 24px 10px;
+  display: none;
+}
+.empty-state.show { display: block; }
+
+/* ---------------- Todo list ---------------- */
+.todo-list, .goal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.todo-item, .goal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.todo-item.important { border-left: 3px solid var(--brass); }
+
+.todo-item.completed .todo-text,
+.goal-item.completed .goal-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.todo-text, .goal-text {
+  flex: 1;
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text-muted);
+  padding: 4px;
+  line-height: 1;
+  border-radius: 6px;
+}
+.icon-btn:hover { color: var(--text-main); }
+.icon-btn.star-active { color: var(--brass); }
+.icon-btn.delete-btn:hover { color: var(--danger); }
+.icon-btn.check-btn.checked { color: var(--success); }
+
+/* ---------------- Planner ---------------- */
+.planner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.planner-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.planner-row.current-hour {
+  border-color: var(--brass);
+  background: var(--brass-dim);
+}
+
+.planner-hour {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  width: 66px;
+  flex-shrink: 0;
+}
+
+.planner-row.current-hour .planner-hour { color: var(--brass); font-weight: 700; }
+
+.planner-row input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 13.5px;
+  padding: 6px 0;
+}
+.planner-row input:focus { outline: none; }
+
+/* ---------------- Goals ---------------- */
+.goals-progress-wrap {
+  margin-bottom: 18px;
+}
+
+.goals-progress-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.goals-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--success);
+  transition: width 0.35s ease;
+}
+
+.goals-progress-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ---------------- Pomodoro ---------------- */
+.pomodoro-wrap {
+  text-align: center;
+  padding: 10px 0 20px;
+}
+
+.pomodoro-session {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--brass-dim);
+  color: var(--brass);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.pomodoro-display {
+  font-family: var(--font-mono);
+  font-size: 68px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 22px;
+}
+
+.pomodoro-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.pomodoro-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#pomodoroPause, #pomodoroReset {
+  background: var(--surface-2);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+.pomodoro-settings {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.pomodoro-settings input {
+  width: 54px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+.pomodoro-sessions-done {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ---------------- Motivation ---------------- */
+.quote-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 34px 28px;
+  text-align: center;
+}
+
+.quote-text {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.5;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quote-author {
+  color: var(--brass);
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 22px;
+}
+
+/* ---------------- Toast ---------------- */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 50;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 560px) {
+  .datetime-time { font-size: 24px; }
+  .pomodoro-display { font-size: 52px; }
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .topbar { flex-direction: column; }
+}
+
+/* ---------------- Reduced motion ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

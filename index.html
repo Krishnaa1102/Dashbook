@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daybook — Productivity Dashboard</title>
+<script>
+  // Applied before CSS/paint to avoid a flash of the wrong theme on load.
+  (function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem("daybook_theme"));
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Ambient background glow layer — driven by time of day (Dynamic Background feature) -->
+  <div class="bg-glow" id="bgGlow" aria-hidden="true"></div>
+
+  <div class="app">
+
+    <!-- ============ DASHBOARD VIEW ============ -->
+    <main class="dashboard" id="dashboardView">
+
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">✎</span>
+          <div class="brand-text">
+            <h1>Daybook</h1>
+            <p class="brand-tag">your day, on one screen</p>
+          </div>
+        </div>
+
+        <div class="topbar-widgets">
+
+          <!-- Weather Widget (always visible) -->
+          <div class="widget weather-widget" id="weatherWidget">
+            <div class="weather-main">
+              <span class="weather-icon" id="weatherIcon">⛅</span>
+              <span class="weather-temp" id="weatherTemp">—°</span>
+            </div>
+            <div class="weather-meta">
+              <span class="weather-place" id="weatherPlace">Locating…</span>
+              <span class="weather-detail" id="weatherDetail">--</span>
+            </div>
+          </div>
+
+          <!-- Theme Switch -->
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+            <span class="theme-toggle-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Signature element: the day-track. Doubles as Date & Time display + Dynamic Background indicator -->
+      <section class="day-track-wrap" aria-label="Time of day">
+        <div class="day-track" id="dayTrack">
+          <div class="day-track-marker" id="dayTrackMarker">☀</div>
+        </div>
+        <div class="day-track-labels">
+          <span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span>
+        </div>
+        <div class="datetime-readout">
+          <span class="datetime-time" id="liveTime">--:--:--</span>
+          <span class="datetime-date" id="liveDate">Loading date…</span>
+        </div>
+      </section>
+
+      <!-- Feature cards -->
+      <section class="card-grid" id="cardGrid">
+
+        <button class="feature-card" data-feature="todo">
+          <span class="card-icon">✅</span>
+          <span class="card-title">Todo List</span>
+          <span class="card-sub" id="todoSummary">No tasks yet</span>
+        </button>
+
+        <button class="feature-card" data-feature="planner">
+          <span class="card-icon">🗓️</span>
+          <span class="card-title">Daily Planner</span>
+          <span class="card-sub" id="plannerSummary">Plan your hours</span>
+        </button>
+
+        <button class="feature-card" data-feature="goals">
+          <span class="card-icon">🎯</span>
+          <span class="card-title">Daily Goals</span>
+          <span class="card-sub" id="goalsSummary">0 of 0 completed</span>
+        </button>
+
+        <button class="feature-card" data-feature="pomodoro">
+          <span class="card-icon">⏱️</span>
+          <span class="card-title">Pomodoro Timer</span>
+          <span class="card-sub" id="pomodoroSummary">25:00 · Ready</span>
+        </button>
+
+        <button class="feature-card" data-feature="motivation">
+          <span class="card-icon">💬</span>
+          <span class="card-title">Motivation</span>
+          <span class="card-sub">A quote to work by</span>
+        </button>
+
+      </section>
+
+      <footer class="dash-footer">
+        <p>All data stays on this device — stored in your browser's local storage.</p>
+      </footer>
+    </main>
+
+    <!-- ============ FEATURE VIEW (full screen, one section visible at a time) ============ -->
+    <section class="feature-view" id="featureView" hidden>
+
+      <div class="feature-header">
+        <button class="back-btn" id="backBtn" aria-label="Back to dashboard">← Back</button>
+        <h2 class="feature-heading" id="featureHeading">Feature</h2>
+        <span></span>
+      </div>
+
+      <div class="feature-body">
+
+        <!-- ---------- TODO ---------- -->
+        <div class="feature-panel" data-panel="todo">
+          <form class="input-row" id="todoForm">
+            <input type="text" id="todoInput" placeholder="What needs doing?" autocomplete="off" maxlength="120" />
+            <button type="submit">Add Task</button>
+          </form>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="active">Active</button>
+            <button class="filter-btn" data-filter="important">Important</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+          </div>
+          <ul class="todo-list" id="todoList"></ul>
+          <p class="empty-state" id="todoEmpty">Nothing here yet — add your first task above.</p>
+        </div>
+
+        <!-- ---------- PLANNER ---------- -->
+        <div class="feature-panel" data-panel="planner">
+          <p class="panel-intro">Jot a plan for each hour of your day. It's saved automatically.</p>
+          <div class="planner-list" id="plannerList"></div>
+        </div>
+
+        <!-- ---------- GOALS ---------- -->
+        <div class="feature-panel" data-panel="goals">
+          <div class="goals-progress-wrap">
+            <div class="goals-progress-bar"><div class="goals-progress-fill" id="goalsProgressFill"></div></div>
+            <span class="goals-progress-text" id="goalsProgressText">0 of 0 completed</span>
+          </div>
+          <form class="input-row" id="goalForm">
+            <input type="text" id="goalInput" placeholder="Set a goal for today" autocomplete="off" maxlength="120" />
+            <button type="submit">Add Goal</button>
+          </form>
+          <ul class="goal-list" id="goalList"></ul>
+          <p class="empty-state" id="goalsEmpty">No goals yet — what do you want to get done today?</p>
+        </div>
+
+        <!-- ---------- POMODORO ---------- -->
+        <div class="feature-panel" data-panel="pomodoro">
+          <div class="pomodoro-wrap">
+            <span class="pomodoro-session" id="pomodoroSessionLabel">Work Session</span>
+            <div class="pomodoro-display" id="pomodoroDisplay">25:00</div>
+            <div class="pomodoro-controls">
+              <button id="pomodoroStart">Start</button>
+              <button id="pomodoroPause" disabled>Pause</button>
+              <button id="pomodoroReset">Reset</button>
+            </div>
+            <div class="pomodoro-settings">
+              <label>Work <input type="number" id="pomodoroWorkMins" min="1" max="90" value="25" /> min</label>
+              <label>Break <input type="number" id="pomodoroBreakMins" min="1" max="60" value="5" /> min</label>
+            </div>
+            <p class="pomodoro-sessions-done">Sessions completed today: <span id="pomodoroCount">0</span></p>
+          </div>
+        </div>
+
+        <!-- ---------- MOTIVATION ---------- -->
+        <div class="feature-panel" data-panel="motivation">
+          <div class="quote-card">
+            <p class="quote-text" id="quoteText">"Loading a little inspiration…"</p>
+            <p class="quote-author" id="quoteAuthor">—</p>
+            <button id="newQuoteBtn">New Quote</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
