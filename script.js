@@ -1,10 +1,3 @@
-/* =========================================================
-   DAYBOOK — script.js
-   Organized into modules. Each module owns one feature and
-   follows the same pattern: render → listen → save → reload.
-   ========================================================= */
-
-/* ---------- Small shared helpers ---------- */
 const $ = (sel, scope = document) => scope.querySelector(sel);
 const $$ = (sel, scope = document) => [...scope.querySelectorAll(sel)];
 
@@ -39,12 +32,6 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-
-/* =========================================================
-   1. DASHBOARD NAVIGATION
-   One active section at a time. Reusable show/hide, guards
-   against double-clicks opening two panels at once.
-   ========================================================= */
 const Navigation = (() => {
   const dashboardView = $("#dashboardView");
   const featureView = $("#featureView");
@@ -93,12 +80,9 @@ const Navigation = (() => {
 })();
 
 
-/* =========================================================
-   2. TODO LIST
-   ========================================================= */
 const TodoList = (() => {
   const STORAGE_KEY = "daybook_todos";
-  let todos = loadJSON(STORAGE_KEY, []); // {id, text, completed, important}
+  let todos = loadJSON(STORAGE_KEY, []); 
   let filter = "all";
 
   const list = $("#todoList");
@@ -165,7 +149,6 @@ const TodoList = (() => {
       input.focus();
     });
 
-    // Event delegation — one listener handles every task's buttons
     list.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-action]");
       if (!btn) return;
@@ -196,16 +179,11 @@ const TodoList = (() => {
 })();
 
 
-/* =========================================================
-   3. DAILY PLANNER
-   Hourly slots, 6 AM to 11 PM. Saved per-slot in one object
-   keyed by hour so lookups/writes are O(1).
-   ========================================================= */
 const Planner = (() => {
   const STORAGE_KEY = "daybook_planner";
   const START_HOUR = 6;
   const END_HOUR = 23;
-  let plan = loadJSON(STORAGE_KEY, {}); // { "6": "text", "7": "text", ... }
+  let plan = loadJSON(STORAGE_KEY, {}); 
 
   const container = $("#plannerList");
   const summary = $("#plannerSummary");
@@ -243,7 +221,6 @@ const Planner = (() => {
   function init() {
     render();
 
-    // Event delegation with debounce so we don't hit localStorage on every keystroke
     container.addEventListener("input", (e) => {
       const row = e.target.closest(".planner-row");
       if (!row) return;
@@ -262,10 +239,9 @@ const Planner = (() => {
       }, 400);
     });
 
-    // Re-render every few minutes so "current hour" highlight stays accurate
     setInterval(() => {
       const active = document.activeElement;
-      if (active && active.closest(".planner-row")) return; // don't disrupt typing
+      if (active && active.closest(".planner-row")) return;
       render();
     }, 5 * 60 * 1000);
   }
@@ -274,13 +250,9 @@ const Planner = (() => {
 })();
 
 
-/* =========================================================
-   4. DAILY GOALS
-   Same list+storage pattern as Todo, plus a progress readout.
-   ========================================================= */
 const Goals = (() => {
   const STORAGE_KEY = "daybook_goals";
-  let goals = loadJSON(STORAGE_KEY, []); // {id, text, completed}
+  let goals = loadJSON(STORAGE_KEY, []);
 
   const list = $("#goalList");
   const form = $("#goalForm");
@@ -357,16 +329,13 @@ const Goals = (() => {
 })();
 
 
-/* =========================================================
-   5. POMODORO TIMER
-   ========================================================= */
 const Pomodoro = (() => {
   const SETTINGS_KEY = "daybook_pomodoro_settings";
   const settings = loadJSON(SETTINGS_KEY, { workMins: 25, breakMins: 5, sessionsDone: 0 });
 
   let secondsLeft = settings.workMins * 60;
-  let mode = "work"; // "work" | "break"
-  let intervalId = null; // guarded so only one interval ever runs
+  let mode = "work"; 
+  let intervalId = null; 
 
   const display = $("#pomodoroDisplay");
   const sessionLabel = $("#pomodoroSessionLabel");
@@ -403,7 +372,7 @@ const Pomodoro = (() => {
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
       osc.start();
       osc.stop(ctx.currentTime + 0.8);
-    } catch (e) { /* audio not available — fail silently */ }
+    } catch (e) {}
   }
 
   function tick() {
@@ -427,7 +396,7 @@ const Pomodoro = (() => {
   }
 
   function start() {
-    if (intervalId) return; // prevent double intervals
+    if (intervalId) return; 
     intervalId = setInterval(tick, 1000);
     startBtn.disabled = true;
     pauseBtn.disabled = false;
@@ -471,11 +440,6 @@ const Pomodoro = (() => {
   return { init };
 })();
 
-
-/* =========================================================
-   6. MOTIVATION QUOTE
-   Fetch API + loading/error states. dummyjson.com needs no key.
-   ========================================================= */
 const Motivation = (() => {
   const textEl = $("#quoteText");
   const authorEl = $("#quoteAuthor");
@@ -518,19 +482,12 @@ const Motivation = (() => {
 })();
 
 
-/* =========================================================
-   7. WEATHER WIDGET
-   Open-Meteo (weather) + BigDataCloud (reverse geocode) —
-   both free and require no API key. Falls back to a default
-   location if geolocation is denied or unavailable.
-   ========================================================= */
 const Weather = (() => {
   const iconEl = $("#weatherIcon");
   const tempEl = $("#weatherTemp");
   const placeEl = $("#weatherPlace");
   const detailEl = $("#weatherDetail");
 
-  // Default location used if the browser denies/lacks geolocation
   const DEFAULT_COORDS = { lat: 23.2599, lon: 77.4126, label: "Bhopal" };
 
   function codeToIcon(code) {
@@ -606,11 +563,6 @@ const Weather = (() => {
 })();
 
 
-/* =========================================================
-   8. DATE & TIME + DYNAMIC BACKGROUND + DAY TRACK
-   These three share one clock tick, since they all key off
-   the current hour/minute. Grouped to avoid duplicate timers.
-   ========================================================= */
 const Clock = (() => {
   const timeEl = $("#liveTime");
   const dateEl = $("#liveDate");
@@ -657,8 +609,8 @@ const Clock = (() => {
   }
 
   function init() {
-    render(); // run immediately so the UI doesn't wait a full second
-    if (intervalId) clearInterval(intervalId); // guard against duplicate timers
+    render(); 
+    if (intervalId) clearInterval(intervalId); 
     intervalId = setInterval(render, 1000);
   }
 
@@ -666,11 +618,6 @@ const Clock = (() => {
 })();
 
 
-/* =========================================================
-   9. THEME SWITCH
-   Applied in <head> too (see index.html inline snippet) to
-   avoid a flash of the wrong theme before JS loads.
-   ========================================================= */
 const Theme = (() => {
   const STORAGE_KEY = "daybook_theme";
   const toggleBtn = $("#themeToggle");
@@ -695,9 +642,6 @@ const Theme = (() => {
 })();
 
 
-/* =========================================================
-   BOOT
-   ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
   Theme.init();
   Navigation.init();

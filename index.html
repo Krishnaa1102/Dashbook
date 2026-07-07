@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Daybook — Productivity Dashboard</title>
 <script>
-  // Applied before CSS/paint to avoid a flash of the wrong theme on load.
   (function () {
     try {
       var saved = JSON.parse(localStorage.getItem("daybook_theme"));
@@ -20,12 +19,10 @@
 </head>
 <body>
 
-  <!-- Ambient background glow layer — driven by time of day (Dynamic Background feature) -->
   <div class="bg-glow" id="bgGlow" aria-hidden="true"></div>
 
   <div class="app">
 
-    <!-- ============ DASHBOARD VIEW ============ -->
     <main class="dashboard" id="dashboardView">
 
       <header class="topbar">
@@ -39,7 +36,6 @@
 
         <div class="topbar-widgets">
 
-          <!-- Weather Widget (always visible) -->
           <div class="widget weather-widget" id="weatherWidget">
             <div class="weather-main">
               <span class="weather-icon" id="weatherIcon">⛅</span>
@@ -51,14 +47,12 @@
             </div>
           </div>
 
-          <!-- Theme Switch -->
           <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
             <span class="theme-toggle-dot"></span>
           </button>
         </div>
       </header>
 
-      <!-- Signature element: the day-track. Doubles as Date & Time display + Dynamic Background indicator -->
       <section class="day-track-wrap" aria-label="Time of day">
         <div class="day-track" id="dayTrack">
           <div class="day-track-marker" id="dayTrackMarker">☀</div>
@@ -72,7 +66,6 @@
         </div>
       </section>
 
-      <!-- Feature cards -->
       <section class="card-grid" id="cardGrid">
 
         <button class="feature-card" data-feature="todo">
@@ -112,7 +105,6 @@
       </footer>
     </main>
 
-    <!-- ============ FEATURE VIEW (full screen, one section visible at a time) ============ -->
     <section class="feature-view" id="featureView" hidden>
 
       <div class="feature-header">
@@ -123,7 +115,6 @@
 
       <div class="feature-body">
 
-        <!-- ---------- TODO ---------- -->
         <div class="feature-panel" data-panel="todo">
           <form class="input-row" id="todoForm">
             <input type="text" id="todoInput" placeholder="What needs doing?" autocomplete="off" maxlength="120" />
@@ -139,13 +130,11 @@
           <p class="empty-state" id="todoEmpty">Nothing here yet — add your first task above.</p>
         </div>
 
-        <!-- ---------- PLANNER ---------- -->
         <div class="feature-panel" data-panel="planner">
           <p class="panel-intro">Jot a plan for each hour of your day. It's saved automatically.</p>
           <div class="planner-list" id="plannerList"></div>
         </div>
 
-        <!-- ---------- GOALS ---------- -->
         <div class="feature-panel" data-panel="goals">
           <div class="goals-progress-wrap">
             <div class="goals-progress-bar"><div class="goals-progress-fill" id="goalsProgressFill"></div></div>
@@ -159,7 +148,6 @@
           <p class="empty-state" id="goalsEmpty">No goals yet — what do you want to get done today?</p>
         </div>
 
-        <!-- ---------- POMODORO ---------- -->
         <div class="feature-panel" data-panel="pomodoro">
           <div class="pomodoro-wrap">
             <span class="pomodoro-session" id="pomodoroSessionLabel">Work Session</span>
@@ -177,7 +165,6 @@
           </div>
         </div>
 
-        <!-- ---------- MOTIVATION ---------- -->
         <div class="feature-panel" data-panel="motivation">
           <div class="quote-card">
             <p class="quote-text" id="quoteText">"Loading a little inspiration…"</p>
